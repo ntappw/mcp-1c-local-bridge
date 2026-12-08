@@ -44,12 +44,15 @@ def test_handlers_assigned_in_code_are_export_procedures():
 
 
 def test_bridge_version_matches_package():
-    # Версию обработки пишут в session.json обе формы, она должна совпадать с версией пакета
+    # Версию обработки пишут в session.json обе формы и отдаёт БСП модуль объекта (СведенияОВнешнейОбработке),
+    # она должна совпадать с версией пакета
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     version = re.search(r'^version = "([^"]+)"', pyproject, re.M).group(1)
     managed = ROOT / "epf" / "MCPLocalBridge" / "Forms" / "Форма" / "Ext" / "Form" / "Module.bsl"
     for module in (managed, pack_ordinary_form.SOURCES / "Module.bsl"):
         assert f'"bridgeVersion", "{version}"' in module.read_text(encoding="utf-8-sig"), module
+    object_module = (ROOT / "epf" / "MCPLocalBridge" / "Ext" / "ObjectModule.bsl").read_text(encoding="utf-8-sig")
+    assert f'Сведения.Вставить("Версия", "{version}");' in object_module
 
 
 def test_shared_regions_match_managed_form():
